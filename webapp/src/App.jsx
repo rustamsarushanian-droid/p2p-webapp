@@ -13,8 +13,12 @@ useEffect(() => {
   if (tg) {
     tg.ready()
     tg.expand()
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes()
+    if (tg.setHeaderColor) tg.setHeaderColor('#05070d')
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#05070d')
     setUser(tg.initDataUnsafe?.user || null)
   }
+}, [])
 }, [])
   return (
     <div className="app">

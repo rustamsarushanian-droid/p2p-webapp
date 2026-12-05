@@ -243,3 +243,37 @@ html, body, #root {
   background: rgba(76, 243, 255, 0.14);
   border-color: rgba(76, 243, 255, 0.35);
 }
+html, body {
+  overscroll-behavior: none;
+}
+
+@media (max-width: 600px) {
+  body {
+    overflow: hidden;
+  }
+
+  .app {
+    padding: 0;
+    align-items: stretch;
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+
+  .phone-frame {
+    max-width: none;
+    height: 100dvh;
+    min-height: 0;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  .content {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .menu {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+}
