@@ -25,13 +25,15 @@ html, body, #root {
 
 .phone-frame {
   width: 100%;
-  max-width: 420px;
-  min-height: 820px;
-  background: rgba(10, 14, 24, 0.92);
+  max-width: 430px;
+  min-height: 840px;
+  background: rgba(10, 14, 24, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 28px;
   box-shadow: 0 20px 80px rgba(0, 0, 0, 0.6);
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .topbar {
@@ -45,21 +47,30 @@ html, body, #root {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
+  gap: 12px;
 }
 
 .brand-dot {
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   background: linear-gradient(135deg, #4cf3ff, #8a5bff);
   box-shadow: 0 0 16px rgba(76, 243, 255, 0.8);
 }
 
+.brand-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.brand-subtitle {
+  font-size: 12px;
+  color: #8f98b2;
+  margin-top: 2px;
+}
+
 .status {
-  font-size: 14px;
+  font-size: 13px;
   color: #8fe7a8;
   background: rgba(143, 231, 168, 0.08);
   padding: 8px 12px;
@@ -67,78 +78,158 @@ html, body, #root {
 }
 
 .content {
-  padding: 24px 18px 20px;
+  padding: 20px 18px 18px;
+  flex: 1;
 }
 
-.hero {
-  text-align: center;
-  padding: 24px 10px 28px;
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
-.hero-badge {
-  display: inline-block;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: rgba(138, 91, 255, 0.14);
-  color: #c8b3ff;
-  font-size: 13px;
-  margin-bottom: 14px;
+.period-switch {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 18px;
+  padding: 6px;
 }
 
-.hero h1 {
-  font-size: 34px;
-  margin: 0;
-  line-height: 1.1;
-}
-
-.hero p {
-  margin: 12px 0 0;
+.period {
+  border: none;
+  background: transparent;
   color: #aab2c5;
-  font-size: 15px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.period.active {
+  background: rgba(76, 243, 255, 0.12);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(76, 243, 255, 0.15);
+}
+
+.hero-title {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .stats-grid {
-  margin-top: 22px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
 
-.card {
+.stat-card,
+.simple-card,
+.team-card {
   background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.03));
   border: 1px solid rgba(255,255,255,0.07);
   border-radius: 20px;
   padding: 16px;
-  text-align: left;
-  min-height: 100px;
 }
 
-.card span {
+.stat-card span {
   display: block;
   color: #aab2c5;
   font-size: 13px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
-.card strong {
-  font-size: 22px;
-  color: #ffffff;
+.stat-card strong {
+  display: block;
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+
+.stat-card small {
+  color: #8f98b2;
+}
+
+.stat-card.green strong {
+  color: #34f5a3;
+}
+
+.stat-card.pink strong {
+  color: #ff5d8f;
+}
+
+.team-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.team-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.team-count {
+  color: #aab2c5;
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 6px 10px;
+}
+
+.team-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.team-name {
+  font-size: 20px;
+  margin-bottom: 4px;
+}
+
+.team-name.buy {
+  color: #34f5a3;
+}
+
+.team-name.sell {
+  color: #ff5d8f;
+}
+
+.team-sub {
+  color: #8f98b2;
+  font-size: 13px;
+}
+
+.team-value {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.divider {
+  height: 1px;
+  background: rgba(255,255,255,0.08);
+  margin: 16px 0;
 }
 
 .menu {
-  margin-top: 18px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(5, 7, 13, 0.88);
 }
 
 .menu button {
   background: rgba(255,255,255,0.05);
   color: #fff;
   border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 16px;
-  padding: 14px 12px;
-  font-size: 15px;
+  border-radius: 14px;
+  padding: 12px 10px;
+  font-size: 13px;
   cursor: pointer;
   transition: 0.2s ease;
 }
@@ -146,4 +237,9 @@ html, body, #root {
 .menu button:hover {
   background: rgba(138, 91, 255, 0.18);
   border-color: rgba(138, 91, 255, 0.35);
+}
+
+.menu button.active {
+  background: rgba(76, 243, 255, 0.14);
+  border-color: rgba(76, 243, 255, 0.35);
 }

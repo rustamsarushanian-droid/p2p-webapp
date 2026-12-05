@@ -4,6 +4,7 @@ const bot = new Telegraf(process.env.BOT_TOKEN);
 
 function mainMenu() {
   return Markup.keyboard([
+    [Markup.button.webApp('Открыть приложение', 'https://p2p-webapp-delta.vercel.app')],
     ['Сводка', 'Объявления'],
     ['Стаканы', 'Сделки'],
     ['Карты', 'Настройки']
@@ -11,11 +12,14 @@ function mainMenu() {
 }
 
 bot.start((ctx) => {
-  return ctx.reply('Привет! Бот запущен.', mainMenu());
+  return ctx.reply(
+    'Привет! Бот запущен.\nНажми кнопку ниже, чтобы открыть приложение.',
+    mainMenu()
+  );
 });
 
 bot.command('menu', (ctx) => {
-  return ctx.reply('Открываю меню:', mainMenu());
+  return ctx.reply('Меню:', mainMenu());
 });
 
 bot.command('help', (ctx) => {
