@@ -10,25 +10,10 @@ function App() {
   const [period, setPeriod] = useState('Сегодня')
   const [user, setUser] = useState(null)
   const [role, setRole] = useState(null)
-  const [debug, setDebug] = useState({
-    telegram: '...',
-    initData: '...',
-    user: '...',
-    auth: '...'
-  })
 
   useEffect(() => {
     const tg = window.Telegram?.WebApp
-
-    if (!tg) {
-      setDebug({
-        telegram: 'нет',
-        initData: '-',
-        user: '-',
-        auth: 'не запускался'
-      })
-      return
-    }
+    if (!tg) return
 
     tg.ready()
     tg.expand()
@@ -36,15 +21,7 @@ function App() {
     if (tg.setHeaderColor) tg.setHeaderColor('#05070d')
     if (tg.setBackgroundColor) tg.setBackgroundColor('#05070d')
 
-    const tgUser = tg.initDataUnsafe?.user || null
-    setUser(tgUser)
-
-    setDebug({
-      telegram: 'да',
-      initData: tg.initData ? `есть (${tg.initData.length} симв.)` : 'пусто',
-      user: tgUser ? tgUser.first_name : 'нет',
-      auth: tg.initData ? 'запрос...' : 'нет initData'
-    })
+    setUser(tg.initDataUnsafe?.user || null)
 
     if (!tg.initData) return
 
@@ -53,22 +30,11 @@ function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ initData: tg.initData })
     })
-      .then((r) => {
-        if (!r.ok) {
-          setDebug((d) => ({ ...d, auth: `ошибка ${r.status}` }))
-          return null
-        }
-        return r.json()
-      })
+      .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data) {
-          setRole(data.role)
-          setDebug((d) => ({ ...d, auth: 'ok' }))
-        }
+        if (data) setRole(data.role)
       })
-      .catch((e) => {
-        setDebug((d) => ({ ...d, auth: `сбой: ${e.message}` }))
-      })
+      .catch(() => {})
   }, [])
 
   return (
@@ -139,14 +105,6 @@ function App() {
                   </div>
                   <div className="team-value">0 USDT</div>
                 </div>
-              </div>
-
-              <div className="simple-card">
-                <div>Диагностика (потом уберём)</div>
-                <div>Telegram: {debug.telegram}</div>
-                <div>initData: {debug.initData}</div>
-                <div>Пользователь: {debug.user}</div>
-                <div>Backend: {debug.auth}</div>
               </div>
             </section>
           )}
