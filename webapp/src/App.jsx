@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
-const API_URL = 'https://p2p-backend-976w.onrender.com'
+const API_URL = 'https://p2p-backend-xxxx.onrender.com'
 
 const tabs = ['Сводка', 'Объявления', 'Стаканы', 'Сделки', 'Карты', 'Настройки']
 
@@ -10,28 +10,65 @@ function App() {
   const [period, setPeriod] = useState('Сегодня')
   const [user, setUser] = useState(null)
   const [role, setRole] = useState(null)
+  const [debug, setDebug] = useState({
+    telegram: '...',
+    initData: '...',
+    user: '...',
+    auth: '...'
+  })
 
   useEffect(() => {
     const tg = window.Telegram?.WebApp
-    if (tg) {
-      tg.ready()
-      tg.expand()
-      if (tg.disableVerticalSwipes) tg.disableVerticalSwipes()
-      if (tg.setHeaderColor) tg.setHeaderColor('#05070d')
-      if (tg.setBackgroundColor) tg.setBackgroundColor('#05070d')
-      setUser(tg.initDataUnsafe?.user || null)
 
-      fetch(`${API_URL}/api/auth`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ initData: tg.initData })
+    if (!tg) {
+      setDebug({
+        telegram: 'нет',
+        initData: '-',
+        user: '-',
+        auth: 'не запускался'
       })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
-          if (data) setRole(data.role)
-        })
-        .catch(() => {})
+      return
     }
+
+    tg.ready()
+    tg.expand()
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes()
+    if (tg.setHeaderColor) tg.setHeaderColor('#05070d')
+    if (tg.setBackgroundColor) tg.setBackgroundColor('#05070d')
+
+    const tgUser = tg.initDataUnsafe?.user || null
+    setUser(tgUser)
+
+    setDebug({
+      telegram: 'да',
+      initData: tg.initData ? `есть (${tg.initData.length} симв.)` : 'пусто',
+      user: tgUser ? tgUser.first_name : 'нет',
+      auth: tg.initData ? 'запрос...' : 'нет initData'
+    })
+
+    if (!tg.initData) return
+
+    fetch(`${API_URL}/api/auth`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ initData: tg.initData })
+    })
+      .then((r) => {
+        if (!r.ok) {
+          setDebug((d) => ({ ...d, auth: `ошибка ${r.status}` }))
+          return null
+        }
+        return r.json()
+      })
+      .then((data) => {
+        if (data) {
+          setRole(data.role)
+          setDebug((d) => ({ ...d, auth: 'ok' }))
+        }
+      })
+      .catch((e) => {
+        setDebug((d) => ({ ...d, auth: `сбой: ${e.message}` }))
+      })
   }, [])
 
   return (
@@ -102,6 +139,14 @@ function App() {
                   </div>
                   <div className="team-value">0 USDT</div>
                 </div>
+              </div>
+
+              <div className="simple-card">
+                <div>Диагностика (потом уберём)</div>
+                <div>Telegram: {debug.telegram}</div>
+                <div>initData: {debug.initData}</div>
+                <div>Пользователь: {debug.user}</div>
+                <div>Backend: {debug.auth}</div>
               </div>
             </section>
           )}
