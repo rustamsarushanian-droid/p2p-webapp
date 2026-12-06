@@ -5,11 +5,45 @@ const API_URL = 'https://p2p-backend-976w.onrender.com'
 
 const tabs = ['Сводка', 'Объявления', 'Стаканы', 'Сделки', 'Карты', 'Настройки']
 
+const smallBtn = {
+  background: 'rgba(255,255,255,0.05)',
+  color: '#fff',
+  border: '1px solid rgba(255,255,255,0.12)',
+  borderRadius: 10,
+  padding: '6px 10px',
+  fontSize: 12,
+  cursor: 'pointer'
+}
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch(`${API_URL}${path}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-init-data': window.Telegram?.WebApp?.initData || ''
+    },
+    body: body ? JSON.stringify(body) : undefined
+  })
+  if (!res.ok) throw new Error(String(res.status))
+  return res.json()
+}
+
 function App() {
   const [activeTab, setActiveTab] = useState('Сводка')
   const [period, setPeriod] = useState('Сегодня')
   const [user, setUser] = useState(null)
   const [role, setRole] = useState(null)
+  const [team, setTeam] = useState([])
+
+  const loadTeam = () =>
+    api('/api/team')
+      .then((d) => setTeam(d.users))
+      .catch(() => {})
+
+  const changeRole = (telegramId, newRole) =>
+    api('/api/team/role', 'POST', { telegramId, role: newRole })
+      .then(loadTeam)
+      .catch(() => {})
 
   useEffect(() => {
     const tg = window.Telegram?.WebApp
@@ -25,17 +59,15 @@ function App() {
 
     if (!tg.initData) return
 
-    fetch(`${API_URL}/api/auth`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ initData: tg.initData })
-    })
-      .then((r) => (r.ok ? r.json() : null))
+    api('/api/auth', 'POST')
       .then((data) => {
-        if (data) setRole(data.role)
+        setRole(data.role)
+        if (data.role === 'admin' || data.role === 'manager') loadTeam()
       })
       .catch(() => {})
   }, [])
+
+  const canSeeTeam = role === 'admin' || role === 'manager'
 
   return (
     <div className="app">
@@ -88,7 +120,7 @@ function App() {
               <div className="team-card">
                 <div className="team-header">
                   <div className="team-title">Вся команда</div>
-                  <div className="team-count">× 0</div>
+                  <div className="team-count">× {team.length}</div>
                 </div>
                 <div className="team-row">
                   <div>
@@ -140,7 +172,46 @@ function App() {
           {activeTab === 'Настройки' && (
             <section className="section">
               <div className="hero-title">Настройки</div>
-              <div className="simple-card">Уведомления, автоперебив, фильтры и стиль</div>
+
+              {canSeeTeam ? (
+                <>
+                  <div className="team-title">Команда ({team.length})</div>
+                  <div className="simple-card">
+                    {team.length === 0 && <div>Пока никого нет</div>}
+                    {team.map((m, i) => (
+                      <div key={m.telegram_id}>
+                        {i > 0 && <div className="divider" />}
+                        <div className="team-row">
+                          <div>
+                            <div className="team-title">{m.first_name || 'Без имени'}</div>
+                            <div className="team-sub">
+                              {m.username ? '@' + m.username : 'id ' + m.telegram_id} · {m.role}
+                            </div>
+                          </div>
+                          {role === 'admin' && m.role !== 'admin' && (
+                            <div style={{ display: 'flex', gap: 6 }}>
+                              <button
+                                style={smallBtn}
+                                onClick={() => changeRole(m.telegram_id, 'manager')}
+                              >
+                                Менеджер
+                              </button>
+                              <button
+                                style={smallBtn}
+                                onClick={() => changeRole(m.telegram_id, 'trader')}
+                              >
+                                Трейдер
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <div className="simple-card">Уведомления, автоперебив, фильтры и стиль</div>
+              )}
             </section>
           )}
         </main>
