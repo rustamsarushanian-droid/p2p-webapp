@@ -1,24 +1,38 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
+const API_URL = 'https://p2p-backend-976w.onrender.com'
+
 const tabs = ['Сводка', 'Объявления', 'Стаканы', 'Сделки', 'Карты', 'Настройки']
 
 function App() {
   const [activeTab, setActiveTab] = useState('Сводка')
   const [period, setPeriod] = useState('Сегодня')
-const [user, setUser] = useState(null)
+  const [user, setUser] = useState(null)
+  const [role, setRole] = useState(null)
 
-useEffect(() => {
-  const tg = window.Telegram?.WebApp
-  if (tg) {
-    tg.ready()
-    tg.expand()
-    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes()
-    if (tg.setHeaderColor) tg.setHeaderColor('#05070d')
-    if (tg.setBackgroundColor) tg.setBackgroundColor('#05070d')
-    setUser(tg.initDataUnsafe?.user || null)
-  }
-}, [])
+  useEffect(() => {
+    const tg = window.Telegram?.WebApp
+    if (tg) {
+      tg.ready()
+      tg.expand()
+      if (tg.disableVerticalSwipes) tg.disableVerticalSwipes()
+      if (tg.setHeaderColor) tg.setHeaderColor('#05070d')
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#05070d')
+      setUser(tg.initDataUnsafe?.user || null)
+
+      fetch(`${API_URL}/api/auth`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ initData: tg.initData })
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (data) setRole(data.role)
+        })
+        .catch(() => {})
+    }
+  }, [])
 
   return (
     <div className="app">
@@ -33,8 +47,9 @@ useEffect(() => {
               </div>
             </div>
           </div>
-
-          <div className="status">{user ? user.first_name : '● Онлайн'}</div>
+          <div className="status">
+            {user ? `${user.first_name}${role ? ' · ' + role : ''}` : '● Онлайн'}
+          </div>
         </header>
 
         <main className="content">
@@ -60,7 +75,6 @@ useEffect(() => {
                   <strong>0 USDT</strong>
                   <small>0 сделок</small>
                 </div>
-
                 <div className="stat-card pink">
                   <span>Продали</span>
                   <strong>0 USDT</strong>
@@ -73,7 +87,6 @@ useEffect(() => {
                   <div className="team-title">Вся команда</div>
                   <div className="team-count">× 0</div>
                 </div>
-
                 <div className="team-row">
                   <div>
                     <div className="team-name buy">Купил</div>
@@ -81,9 +94,7 @@ useEffect(() => {
                   </div>
                   <div className="team-value">0 USDT</div>
                 </div>
-
                 <div className="divider" />
-
                 <div className="team-row">
                   <div>
                     <div className="team-name sell">Продал</div>
