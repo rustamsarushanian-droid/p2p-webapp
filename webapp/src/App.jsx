@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 
-const API_URL = 'https://p2p-backend-xxxx.onrender.com'
+const API_URL = 'https://p2p-backend-976w.onrender.com'
 
 const tabs = ['Сводка', 'Объявления', 'Стаканы', 'Сделки', 'Карты', 'Настройки']
 
