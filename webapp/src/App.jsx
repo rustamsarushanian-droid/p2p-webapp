@@ -19,7 +19,7 @@ useEffect(() => {
     setUser(tg.initDataUnsafe?.user || null)
   }
 }, [])
-}, [])
+
   return (
     <div className="app">
       <div className="phone-frame">
